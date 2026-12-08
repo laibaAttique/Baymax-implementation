@@ -513,6 +513,47 @@
         },
         "$other": {
           ".validate": false
+        },
+        "measurements": {
+          "$date": {
+            ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['loggedAt'])",
+            "waistCm": {
+              ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 300"
+            },
+            "chestCm": {
+              ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 300"
+            },
+            "hipsCm": {
+              ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 300"
+            },
+            "armCm": {
+              ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 300"
+            },
+            "thighCm": {
+              ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 300"
+            },
+            "loggedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "mealPlan": {
+          ".validate": "newData.hasChildren(['variant'])",
+          "variant": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          },
+          "customKcal": {
+            ".validate": "newData.isNumber() && newData.val() >= 800 && newData.val() <= 6000"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
@@ -719,6 +760,39 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": false
+      }
+    },
+    "chats": {
+      "$id": {
+        ".read": "auth != null && (root.child('appointments').child($id).child('patientId').val() === auth.uid || root.child('appointments').child($id).child('specialistId').val() === auth.uid)",
+        "$mid": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('appointments').child($id).child('patientId').val() === auth.uid && (root.child('appointments').child($id).child('status').val() === 'confirmed' || root.child('appointments').child($id).child('status').val() === 'completed' || root.child('appointments').child($id).child('status').val() === 'no_show') && root.child('appointments').child($id).child('startAt').val() + root.child('appointments').child($id).child('durationMinutes').val() * 60000 + 86400000 > now",
+          ".validate": "newData.hasChildren(['from','side','text','at']) && newData.child('from').val() === auth.uid && newData.child('side').val() === 'patient'",
+          "from": {
+            ".validate": "newData.isString()"
+          },
+          "side": {
+            ".validate": "newData.val() === 'patient'"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1000"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "chatRead": {
+      "$id": {
+        ".read": "auth != null && (root.child('appointments').child($id).child('patientId').val() === auth.uid || root.child('appointments').child($id).child('specialistId').val() === auth.uid)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('appointments').child($id).child('patientId').val() === auth.uid",
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        }
       }
     }
   }

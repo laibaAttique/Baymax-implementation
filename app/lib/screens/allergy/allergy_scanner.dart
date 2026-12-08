@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../services/allergen_dictionary.dart';
 import '../../services/allergen_matcher.dart';
 import '../../services/api_client.dart';
 import '../../services/ocr_service.dart';
@@ -110,6 +111,8 @@ class _AllergyScannerState extends State<AllergyScanner> {
             'Move closer to the ingredient list, keep it flat and in focus, avoid glare, and take the photo again.'));
         return;
       }
+      await AllergenDictionary.ensureLoaded();
+      if (!mounted) return;
       setState(() => _scanning = false);
       await _showResult(AllergenMatcher.analyze(ocr.text, allergies.saved, ocrConfidence: ocr.confidence), image: photo.bytes);
     } on ApiException catch (e) {
@@ -162,6 +165,8 @@ class _AllergyScannerState extends State<AllergyScanner> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(allergies.error ?? 'Could not load your saved allergies.')));
       return;
     }
+    await AllergenDictionary.ensureLoaded(); // the ingredient dictionary (a small bundled file) is read once
+    if (!mounted) return;
     await _showResult(AllergenMatcher.analyze(text, allergies.saved));
   }
 

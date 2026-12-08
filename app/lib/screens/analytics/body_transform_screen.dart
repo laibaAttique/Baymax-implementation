@@ -13,6 +13,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/forecast_chart.dart';
 import '../../widgets/glass.dart';
 import '../nutrition/calorie_target_screen.dart';
+import 'transform_forecast_screens.dart';
 
 /// Everything the screen needs, read through the existing services: the Module 2 profile (UserSession), the user's own
 /// weigh-ins, food log and completed workouts (users/{uid}/..., which the database rules let only that user read) and the
@@ -328,6 +329,7 @@ class _BodyTransformScreenState extends State<BodyTransformScreen> {
                 children: [
                   if (v!.forecast == null) _notReady(v) else ..._ready(v, v.forecast!),
                   _logButton(),
+                  if (v.data.profile.ageForCalc >= EnergyRules.minAgeYears) _whatIfButton(v),
                   const SizedBox(height: 14),
                   const Text(
                     'An estimate from your own logs (about 7,700 kcal per kg), not a guarantee or medical advice. Daily weight also moves 1–2 kg with water and food.',
@@ -590,6 +592,25 @@ class _BodyTransformScreenState extends State<BodyTransformScreen> {
     icon: Icons.monitor_weight_rounded,
     onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalorieTargetScreen())).then((_) => _load()),
   );
+
+  /// Opens the what-if planner (choose a calorie change and workouts a week), starting from the latest weigh-in.
+  Widget _whatIfButton(BodyTransformView v) {
+    final latest = v.data.weights.isEmpty ? null : ([...v.data.weights]..sort((a, b) => a.date.compareTo(b.date))).last.kg;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Center(
+        child: TextButton.icon(
+          key: const Key('what-if'),
+          icon: const Icon(Icons.tune_rounded, size: 18),
+          label: const Text('Try a what-if plan'),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => TransformInputScreen(seed: ForecastSeed.fromProfile(v.data.profile, latestKg: latest))),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// Whole days from [d] back to [anchor], by calendar date (time zone safe).
   static int _ago(DateTime anchor, DateTime d) => DateTime.utc(anchor.year, anchor.month, anchor.day).difference(DateTime.utc(d.year, d.month, d.day)).inDays;

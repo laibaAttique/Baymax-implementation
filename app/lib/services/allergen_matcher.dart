@@ -1,4 +1,5 @@
 import '../utils/fuzzy.dart';
+import 'allergen_dictionary.dart';
 import 'ingredient_parser.dart';
 
 /// How an ingredient was linked to an allergy.
@@ -176,6 +177,7 @@ class AllergenMatcher {
     ],
     'fish': ['fish', 'salmon', 'tuna', 'cod', 'anchovy', 'anchovies', 'sardine', 'mackerel', 'fish sauce'],
     'sesame': ['sesame', 'tahini', 'til'],
+    'peanuts': ['peanut', 'groundnut', 'groundnuts', 'arachis', 'monkey nut', 'moongphali', 'mungfali'],
   };
 
   /// Phrases that contain an allergen word but are NOT that allergen.
@@ -235,10 +237,25 @@ class AllergenMatcher {
   static List<AllergenHit> _hitsIn(String phrase, List<String> allergies) {
     final hits = <AllergenHit>[];
     for (final allergy in allergies) {
-      final hit = matchOne(phrase, allergy);
+      // The built-in word lists and fuzzy matching first; the ingredient dictionary (Open Food Facts taxonomies, when the
+      // file is present) then catches names they do not know, so adding the dictionary can only add warnings.
+      final hit = matchOne(phrase, allergy) ?? _fromDictionary(phrase, allergy);
       if (hit != null) hits.add(hit);
     }
     return hits;
+  }
+
+  /// [allergy] found in [phrase] by the ingredient dictionary, or null (also when no dictionary is loaded). The same exclusion
+  /// phrases as [matchOne] are removed first, so "nut free" or "coconut milk" never raise a warning here either.
+  static AllergenHit? _fromDictionary(String phrase, String allergy) {
+    final dict = AllergenDictionary.instance;
+    if (dict == null || dict.isEmpty) return null;
+    var hay = ' ${Fuzzy.tokens(phrase).map(Fuzzy.deOcr).join(' ')} ';
+    for (final ex in _exclusions[_key(allergy)] ?? const <String>[]) {
+      hay = hay.replaceAll(' ${Fuzzy.normalize(ex)} ', ' ');
+    }
+    final term = dict.detect(hay)[_key(allergy)];
+    return term == null ? null : AllergenHit(allergy, term);
   }
 
   /// The strongest link between [phrase] and [allergy], or null. Exact beats fuzzy beats embedded.

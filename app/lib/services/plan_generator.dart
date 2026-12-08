@@ -11,6 +11,8 @@ import 'workout_rules/safety_rule_engine.dart';
 import 'workout_rules/safety_rule_repository.dart';
 import 'food_database.dart';
 import 'health_classifier.dart';
+import 'meal_plan_prefs.dart';
+import 'meal_roles.dart';
 import 'ml/gradient_boosting_model.dart';
 
 /// Phase 2 seam: the Gradient Boosting model that fine-tunes calorie targets
@@ -112,6 +114,12 @@ class PlanGenerator {
 
   const PlanGenerator(this.foods, {this.optimizer = const RuleBasedCalorieOptimizer(), this.workoutModel});
 
+  /// The foods a meal plan may use: the curated catalogue and every food of the three datasets that `MealRoles` accepts. Worked out
+  /// once per food database (it looks at about 2,800 foods).
+  static final _planPool = Expando<List<FoodItem>>('planPool');
+
+  List<FoodItem> get planFoods => _planPool[foods] ??= [for (final f in foods.items) ?MealRoles.asPlanFood(f)];
+
   static const _levels = ['Low', 'Moderate', 'High'];
 
   /// Weekday indexes (Mon = 0) used for each weekly frequency.
@@ -145,6 +153,9 @@ class PlanGenerator {
   /// equally easy exercise of the same group when one is allowed, otherwise it
   /// stays with a lighter dose.
   ///
+  /// [mealVariant] chooses the set of meals independently of the workouts (it follows [variant] when not given): "Regenerate meals"
+  /// changes only the meals. [customKcal] is the member's own daily calorie target (see `MealPlanPrefs.range` for what is allowed).
+  ///
   /// [readiness] turns on Module 4 screening: the plan is only generated when the safety rules allow it (otherwise the
   /// week is empty and [PersonalizedPlan.gate] says why), reported injuries are applied, and catalogue exercises for the
   /// equipment the person owns join the curated library. Without it the plan is generated as in Module 3.
@@ -154,6 +165,8 @@ class PlanGenerator {
     int variant = 0,
     Set<String> tooDifficult = const {},
     WorkoutReadiness? readiness,
+    int? mealVariant,
+    int? customKcal,
   }) {
     final intensity = _intensity(profile, cls);
     // Module 4: the training profile of the Module 2 classification caps the intensity band and sets the weekly targets.
@@ -169,7 +182,7 @@ class PlanGenerator {
         variant: variant,
         week: List<WorkoutDay?>.filled(7, null),
         restrictionNotes: assessment.gate.reasons,
-        nutrition: _nutrition(profile, cls, variant),
+        nutrition: _nutrition(profile, cls, mealVariant ?? variant, customKcal: customKcal),
         gate: assessment.gate,
         rulesVersion: assessment.rulesVersion,
       );
@@ -211,7 +224,7 @@ class PlanGenerator {
         ...restrictions.notes,
         if (adjusted.isNotEmpty) 'Made easier because you marked them as too difficult: ${adjusted.join('; ')}.',
       ],
-      nutrition: _nutrition(profile, cls, variant),
+      nutrition: _nutrition(profile, cls, mealVariant ?? variant, customKcal: customKcal),
       gate: readiness == null ? null : assessment.gate,
       rulesVersion: assessment.rulesVersion,
     );
@@ -417,10 +430,12 @@ class PlanGenerator {
 
   // --- FR-4 / FR-6: calories, macros and meals ------------------------------
 
-  NutritionPlan _nutrition(HealthProfile p, ClassificationResult cls, int variant) {
+  NutritionPlan _nutrition(HealthProfile p, ClassificationResult cls, int variant, {int? customKcal}) {
     final targets = p.calorieTargets;
     final ruleKcal = HealthCalc.targetFor(p.primaryGoal, targets);
-    final kcal = optimizer.optimize(p, ruleKcal);
+    // The member's own target replaces the recommended one (and the adaptive adjustment of it), but never leaves the safe range.
+    final own = customKcal == null ? null : _clampToRange(p, customKcal);
+    final kcal = own ?? optimizer.optimize(p, ruleKcal);
     final diabetic = p.hasCondition('Diabetes');
     final hypertension = p.hasCondition('Hypertension');
     final cardiac = cls.isCardiac;
@@ -456,6 +471,7 @@ class PlanGenerator {
         allergies: allergies,
         avoidTags: avoidTags,
         variant: variant,
+        goal: p.primaryGoal,
       );
     }
 
@@ -474,8 +490,20 @@ class PlanGenerator {
       avoid: _avoidList(p, cls, allergies),
       tips: _tips(p, cls),
       tipPool: tipPoolFor(p, cls),
-      calorieNote: p.primaryGoal == 'Lose Weight' ? targets.safetyNote : null,
+      calorieNote: own != null ? 'You chose this daily target yourself (Baymax recommends $ruleKcal kcal).' : (p.primaryGoal == 'Lose Weight' ? targets.safetyNote : null),
+      custom: own != null,
     );
+  }
+
+  /// Share of a meal's calories each role should supply; the foods chosen are the ones whose own serving is closest to that share.
+  static const _roleShare = {
+    'bfast': 0.60, 'fruit': 0.20, 'drink': 0.20,
+    'main': 0.50, 'carb': 0.35, 'veg': 0.15,
+  };
+
+  static int _clampToRange(HealthProfile p, int kcal) {
+    final (lo, hi) = MealPlanPrefs.range(p);
+    return kcal.clamp(lo, hi);
   }
 
   List<MealItem> _buildMeal({
@@ -485,20 +513,44 @@ class PlanGenerator {
     required List<String> allergies,
     required Set<String> avoidTags,
     required int variant,
+    required String goal,
   }) {
     final mealKey = meal.toLowerCase();
     final chosen = <FoodItem>[];
+    final shares = {for (final r in roles) r: _roleShare[r] ?? (1 / roles.length)};
+    final shareSum = shares.values.fold(0.0, (a, b) => a + b);
 
     for (final role in roles) {
-      final pool = foods.items.where((f) {
+      final target = budget * shares[role]! / shareSum;
+      final pool = planFoods.where((f) {
         if (f.role != role || !f.meals.contains(mealKey)) return false;
         if (f.allergens.any(allergies.contains)) return false;
         if (f.tags.any(avoidTags.contains)) return false;
+        // A person with an allergy gets only foods whose allergens can be judged from the name: curated foods (checked by hand),
+        // single foods from USDA, fruit and vegetables. A recipe dish from the other lists (a curry, a samosa) does not reveal its
+        // ingredients, so it is left out rather than risked.
+        if (allergies.isNotEmpty && f.fromDataset && !(f.source == 'usda' || f.role == 'fruit' || f.role == 'veg')) return false;
         return true;
       }).toList();
       if (pool.isEmpty) continue;
+
+      // Best fit first: close to this role's share of the meal's calories, and (for a main dish) rich in protein when the goal is
+      // to lose weight or gain muscle. A tie is broken by name so the order never depends on how the data was loaded.
+      double score(FoodItem f) {
+        final fit = 1 - (f.kcal - target).abs() / (f.kcal > target ? f.kcal : target);
+        final proteinShare = f.kcal == 0 ? 0.0 : (f.protein * 4 / f.kcal).clamp(0.0, 0.5) / 0.5;
+        final wantsProtein = role == 'main' && (goal == 'Lose Weight' || goal == 'Gain Muscle');
+        return fit + (wantsProtein ? 0.35 * proteinShare : 0.0) + (f.fromDataset ? 0 : 0.02);
+      }
+
+      pool.sort((a, b) {
+        final c = score(b).compareTo(score(a));
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
+      // Rotate through the best fits so "Regenerate" and each new variant offers something different, drawn from the whole pool.
+      final top = pool.take(pool.length < 12 ? pool.length : 12).toList();
       final seed = variant + role.codeUnits.fold<int>(0, (s, c) => s + c) + meal.codeUnits.fold<int>(0, (s, c) => s + c);
-      final pick = pool[seed % pool.length];
+      final pick = top[seed % top.length];
       if (chosen.every((c) => c.id != pick.id)) chosen.add(pick);
     }
 
