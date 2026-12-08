@@ -53,7 +53,7 @@ void showLegalSheet(BuildContext context, {required bool privacy}) {
               ? const [
                   'Your profile, food log, weights and activity are stored in your own account in Google Firebase and are not shown to other users.',
                   'If you join the leaderboard, only your chosen display name, weekly score and workout and logging counts are shared with other signed-in users.',
-                  'Photos you take to scan a food label are sent to the project server and Google Cloud Vision to read the text. Food photos are classified on your phone.',
+                  'Photos you take to scan a food label are read on your phone (Google ML Kit) and are not uploaded. Food photos are also classified on your phone.',
                   'Data is not yet encrypted with an extra layer on top of the database; that part of the project scope is not built.',
                 ]
               : const [

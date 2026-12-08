@@ -372,20 +372,20 @@ void main() {
   // ------------------------------------------------------------ Module 10
   group('Module 10 allergy result screen', () {
     atcWidget('ATC-M10-F01', req: 'M10-FR6', objective: 'An allergen found on a label raises an alert dialog and then lists the ingredients', input: 'Label with wheat, milk powder, peanut butter; allergies Dairy and Nuts',
-        expected: '"ALLERGEN DETECTED" dialog; after OK: "2 allergens found" and "milk powder"', run: (t) async {
+        expected: '"POSSIBLE ALLERGEN MATCH" dialog; after OK: "2 possible allergen matches" and "milk powder"', run: (t) async {
           final r = AllergenMatcher.analyze('Ingredients: Wheat flour, sugar, milk powder, peanut butter, salt', ['Dairy', 'Nuts']);
           await _pump(t, AllergenResultScreen(result: r));
-          final alert = find.text('ALLERGEN DETECTED').evaluate().length;
+          final alert = find.text('POSSIBLE ALLERGEN MATCH').evaluate().length;
           await t.tap(find.text('OK, Got It'));
           await t.pumpAndSettle();
-          final count = find.text('2 allergens found').evaluate().length, milk = find.text('milk powder').evaluate().length;
-          return check(alert == 1 && count == 1 && milk == 1, 'Dialog shown ${alert == 1}; "2 allergens found" ${count == 1}; "milk powder" ${milk == 1}');
+          final count = find.text('2 possible allergen matches').evaluate().length, milk = find.text('milk powder').evaluate().length;
+          return check(alert == 1 && count == 1 && milk == 1, 'Dialog shown ${alert == 1}; "2 possible allergen matches" ${count == 1}; "milk powder" ${milk == 1}');
         });
-    atcWidget('ATC-M10-F02', req: 'M10-FR5', objective: 'A safe label shows no alert and a clear "No allergens found"', input: 'Label "rice, salt, water"; allergy Dairy',
-        expected: 'No dialog; "No allergens found"', run: (t) async {
+    atcWidget('ATC-M10-F02', req: 'M10-FR5', objective: 'A label with no match shows no alert and "No match found", not a safety claim', input: 'Label "rice, salt, water"; allergy Dairy',
+        expected: 'No dialog; "No match found"', run: (t) async {
           await _pump(t, AllergenResultScreen(result: AllergenMatcher.analyze('Ingredients: rice, salt, water', ['Dairy'])));
-          final alert = find.text('ALLERGEN DETECTED').evaluate().length, safe = find.text('No allergens found').evaluate().length;
-          return check(alert == 0 && safe == 1, 'Dialog shown $alert time(s); safe message shown ${safe == 1}');
+          final alert = find.text('POSSIBLE ALLERGEN MATCH').evaluate().length, none = find.text('No match found').evaluate().length;
+          return check(alert == 0 && none == 1, 'Dialog shown $alert time(s); "No match found" shown ${none == 1}');
         });
   });
 

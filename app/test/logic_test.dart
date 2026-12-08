@@ -284,7 +284,7 @@ void main() {
     test('finds all four allergens in a typical label', () {
       final r = AllergenMatcher.analyze(label, ['Dairy', 'Nuts', 'Gluten', 'Soy', 'Shellfish']);
       expect(r.allergensFound, {'Dairy', 'Nuts', 'Gluten', 'Soy'});
-      expect(r.isSafe, isFalse);
+      expect(r.noMatchFound, isFalse);
       final flagged = r.ingredients.where((i) => i.flagged).map((i) => i.text).toList();
       expect(flagged, containsAll(['Wheat flour', 'milk powder', 'soy oil', 'peanut butter']));
       expect(r.ingredients.firstWhere((i) => i.text == 'sugar').flagged, isFalse);
@@ -292,7 +292,7 @@ void main() {
 
     test('only checks the user\'s own allergies', () {
       final r = AllergenMatcher.analyze(label, ['Shellfish']);
-      expect(r.isSafe, isTrue);
+      expect(r.noMatchFound, isTrue);
     });
 
     test('does not flag look-alike ingredients', () {
@@ -315,7 +315,7 @@ void main() {
       final r = AllergenMatcher.analyze('Ingredients: rice, salt. May contain traces of peanuts and milk.', ['Nuts', 'Dairy']);
       expect(r.hasDirectHit, isFalse);
       expect(r.traceAllergens, {'Nuts', 'Dairy'});
-      expect(r.isSafe, isFalse);
+      expect(r.noMatchFound, isFalse);
     });
 
     test('handles multi-line OCR text and plurals', () {

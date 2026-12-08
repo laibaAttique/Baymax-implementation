@@ -33,6 +33,83 @@ class Fuzzy {
     return levenshtein(term, token) <= budget;
   }
 
+  // --- RapidFuzz-compatible scorers ----------------------------------------
+  // Ports of RapidFuzz 3.x `fuzz.ratio` and `fuzz.partial_ratio` (processor=None, so callers normalise first).
+  // Scores are 0..100. `test/fixtures/rapidfuzz_reference.json` holds scores produced by the real RapidFuzz
+  // library (ml/allergen_matching/make_rapidfuzz_reference.py) and `test/allergy_scanner_test.dart` checks these
+  // ports against them.
+
+  /// Length of the longest common subsequence.
+  static int lcsLength(String a, String b) {
+    if (a.isEmpty || b.isEmpty) return 0;
+    var prev = List<int>.filled(b.length + 1, 0);
+    for (var i = 1; i <= a.length; i++) {
+      final cur = List<int>.filled(b.length + 1, 0);
+      final ca = a.codeUnitAt(i - 1);
+      for (var j = 1; j <= b.length; j++) {
+        cur[j] = ca == b.codeUnitAt(j - 1) ? prev[j - 1] + 1 : (prev[j] > cur[j - 1] ? prev[j] : cur[j - 1]);
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  /// RapidFuzz `fuzz.ratio`: normalised Indel similarity × 100 (insertions and deletions only).
+  static double ratio(String a, String b) {
+    final total = a.length + b.length;
+    if (total == 0) return 100;
+    return 100 * 2 * lcsLength(a, b) / total;
+  }
+
+  /// RapidFuzz `fuzz.partial_ratio`: best [ratio] of the shorter string against an equally long (or, at the
+  /// edges, shorter) window of the longer one. 100 when the shorter string appears inside the longer one.
+  static double partialRatio(String a, String b) {
+    if (a.isEmpty && b.isEmpty) return 100;
+    final shorter = a.length <= b.length ? a : b;
+    final longer = a.length <= b.length ? b : a;
+    var best = _partialRatioImpl(shorter, longer);
+    if (best != 100 && a.length == b.length) {
+      final swapped = _partialRatioImpl(longer, shorter);
+      if (swapped > best) best = swapped;
+    }
+    return best;
+  }
+
+  static double _partialRatioImpl(String s1, String s2) {
+    final len1 = s1.length, len2 = s2.length;
+    if (len1 == 0) return 0;
+    final chars = s1.codeUnits.toSet();
+    var best = 0.0;
+    // Windows cut off by the start of s2.
+    for (var i = 1; i < len1; i++) {
+      if (!chars.contains(s2.codeUnitAt(i - 1))) continue;
+      final r = ratio(s1, s2.substring(0, i));
+      if (r > best) {
+        best = r;
+        if (best == 100) return 100;
+      }
+    }
+    // Full-length windows.
+    for (var i = 0; i < len2 - len1; i++) {
+      if (!chars.contains(s2.codeUnitAt(i + len1 - 1))) continue;
+      final r = ratio(s1, s2.substring(i, i + len1));
+      if (r > best) {
+        best = r;
+        if (best == 100) return 100;
+      }
+    }
+    // The last full window and windows cut off by the end of s2.
+    for (var i = len2 - len1; i < len2; i++) {
+      if (!chars.contains(s2.codeUnitAt(i))) continue;
+      final r = ratio(s1, s2.substring(i));
+      if (r > best) {
+        best = r;
+        if (best == 100) return 100;
+      }
+    }
+    return best;
+  }
+
   /// 0..1, where 1 is identical.
   static double similarity(String a, String b) {
     if (a.isEmpty && b.isEmpty) return 1;

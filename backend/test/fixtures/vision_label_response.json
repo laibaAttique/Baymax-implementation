@@ -1,0 +1,632 @@
+{
+ "_note": "HAND-WRITTEN TEST FIXTURE in the documented Cloud Vision images:annotate response shape (DOCUMENT_TEXT_DETECTION). Not a captured response from Google; word confidences are invented. Includes an OCR error (mi1k) on purpose.",
+ "responses": [
+  {
+   "textAnnotations": [
+    {
+     "locale": "en",
+     "description": "INGREDIENTS: Wheat flour, sugar, vegetable oil (palm), skimmed mi1k powder (8%), soy lecithin (E322), salt.\nMay contain traces of peanuts.\nNutrition information per 100 g\n"
+    }
+   ],
+   "fullTextAnnotation": {
+    "text": "INGREDIENTS: Wheat flour, sugar, vegetable oil (palm), skimmed mi1k powder (8%), soy lecithin (E322), salt.\nMay contain traces of peanuts.\nNutrition information per 100 g\n",
+    "pages": [
+     {
+      "property": {
+       "detectedLanguages": [
+        {
+         "languageCode": "en",
+         "confidence": 0.98
+        },
+        {
+         "languageCode": "fr",
+         "confidence": 0.02
+        }
+       ]
+      },
+      "width": 1200,
+      "height": 900,
+      "blocks": [
+       {
+        "blockType": "TEXT",
+        "confidence": 0.95,
+        "paragraphs": [
+         {
+          "confidence": 0.95,
+          "words": [
+           {
+            "confidence": 0.99,
+            "symbols": [
+             {
+              "text": "I"
+             },
+             {
+              "text": "N"
+             },
+             {
+              "text": "G"
+             },
+             {
+              "text": "R"
+             },
+             {
+              "text": "E"
+             },
+             {
+              "text": "D"
+             },
+             {
+              "text": "I"
+             },
+             {
+              "text": "E"
+             },
+             {
+              "text": "N"
+             },
+             {
+              "text": "T"
+             },
+             {
+              "text": "S"
+             },
+             {
+              "text": ":"
+             }
+            ]
+           },
+           {
+            "confidence": 0.98,
+            "symbols": [
+             {
+              "text": "W"
+             },
+             {
+              "text": "h"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "t"
+             }
+            ]
+           },
+           {
+            "confidence": 0.97,
+            "symbols": [
+             {
+              "text": "f"
+             },
+             {
+              "text": "l"
+             },
+             {
+              "text": "o"
+             },
+             {
+              "text": "u"
+             },
+             {
+              "text": "r"
+             },
+             {
+              "text": ","
+             }
+            ]
+           },
+           {
+            "confidence": 0.96,
+            "symbols": [
+             {
+              "text": "s"
+             },
+             {
+              "text": "u"
+             },
+             {
+              "text": "g"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "r"
+             },
+             {
+              "text": ","
+             }
+            ]
+           },
+           {
+            "confidence": 0.72,
+            "symbols": [
+             {
+              "text": "v"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "g"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "t"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "b"
+             },
+             {
+              "text": "l"
+             },
+             {
+              "text": "e"
+             }
+            ]
+           },
+           {
+            "confidence": 0.95,
+            "symbols": [
+             {
+              "text": "o"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "l"
+             }
+            ]
+           },
+           {
+            "confidence": 0.99,
+            "symbols": [
+             {
+              "text": "("
+             },
+             {
+              "text": "p"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "l"
+             },
+             {
+              "text": "m"
+             },
+             {
+              "text": ")"
+             },
+             {
+              "text": ","
+             }
+            ]
+           },
+           {
+            "confidence": 0.93,
+            "symbols": [
+             {
+              "text": "s"
+             },
+             {
+              "text": "k"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "m"
+             },
+             {
+              "text": "m"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "d"
+             }
+            ]
+           },
+           {
+            "confidence": 0.97,
+            "symbols": [
+             {
+              "text": "m"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "1"
+             },
+             {
+              "text": "k"
+             }
+            ]
+           },
+           {
+            "confidence": 0.98,
+            "symbols": [
+             {
+              "text": "p"
+             },
+             {
+              "text": "o"
+             },
+             {
+              "text": "w"
+             },
+             {
+              "text": "d"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "r"
+             }
+            ]
+           },
+           {
+            "confidence": 0.99,
+            "symbols": [
+             {
+              "text": "("
+             },
+             {
+              "text": "8"
+             },
+             {
+              "text": "%"
+             },
+             {
+              "text": ")"
+             },
+             {
+              "text": ","
+             }
+            ]
+           },
+           {
+            "confidence": 0.94,
+            "symbols": [
+             {
+              "text": "s"
+             },
+             {
+              "text": "o"
+             },
+             {
+              "text": "y"
+             }
+            ]
+           },
+           {
+            "confidence": 0.91,
+            "symbols": [
+             {
+              "text": "l"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "c"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "t"
+             },
+             {
+              "text": "h"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "n"
+             }
+            ]
+           },
+           {
+            "confidence": 0.99,
+            "symbols": [
+             {
+              "text": "("
+             },
+             {
+              "text": "E"
+             },
+             {
+              "text": "3"
+             },
+             {
+              "text": "2"
+             },
+             {
+              "text": "2"
+             },
+             {
+              "text": ")"
+             },
+             {
+              "text": ","
+             }
+            ]
+           },
+           {
+            "confidence": 0.98,
+            "symbols": [
+             {
+              "text": "s"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "l"
+             },
+             {
+              "text": "t"
+             },
+             {
+              "text": "."
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "blockType": "TEXT",
+        "confidence": 0.95,
+        "paragraphs": [
+         {
+          "confidence": 0.95,
+          "words": [
+           {
+            "confidence": 0.97,
+            "symbols": [
+             {
+              "text": "M"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "y"
+             }
+            ]
+           },
+           {
+            "confidence": 0.96,
+            "symbols": [
+             {
+              "text": "c"
+             },
+             {
+              "text": "o"
+             },
+             {
+              "text": "n"
+             },
+             {
+              "text": "t"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "n"
+             }
+            ]
+           },
+           {
+            "confidence": 0.99,
+            "symbols": [
+             {
+              "text": "t"
+             },
+             {
+              "text": "r"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "c"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "s"
+             }
+            ]
+           },
+           {
+            "confidence": 0.92,
+            "symbols": [
+             {
+              "text": "o"
+             },
+             {
+              "text": "f"
+             }
+            ]
+           },
+           {
+            "confidence": 0.95,
+            "symbols": [
+             {
+              "text": "p"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "n"
+             },
+             {
+              "text": "u"
+             },
+             {
+              "text": "t"
+             },
+             {
+              "text": "s"
+             },
+             {
+              "text": "."
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "blockType": "TEXT",
+        "confidence": 0.95,
+        "paragraphs": [
+         {
+          "confidence": 0.95,
+          "words": [
+           {
+            "confidence": 0.97,
+            "symbols": [
+             {
+              "text": "N"
+             },
+             {
+              "text": "u"
+             },
+             {
+              "text": "t"
+             },
+             {
+              "text": "r"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "t"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "o"
+             },
+             {
+              "text": "n"
+             }
+            ]
+           },
+           {
+            "confidence": 0.98,
+            "symbols": [
+             {
+              "text": "i"
+             },
+             {
+              "text": "n"
+             },
+             {
+              "text": "f"
+             },
+             {
+              "text": "o"
+             },
+             {
+              "text": "r"
+             },
+             {
+              "text": "m"
+             },
+             {
+              "text": "a"
+             },
+             {
+              "text": "t"
+             },
+             {
+              "text": "i"
+             },
+             {
+              "text": "o"
+             },
+             {
+              "text": "n"
+             }
+            ]
+           },
+           {
+            "confidence": 0.99,
+            "symbols": [
+             {
+              "text": "p"
+             },
+             {
+              "text": "e"
+             },
+             {
+              "text": "r"
+             }
+            ]
+           },
+           {
+            "confidence": 0.96,
+            "symbols": [
+             {
+              "text": "1"
+             },
+             {
+              "text": "0"
+             },
+             {
+              "text": "0"
+             }
+            ]
+           },
+           {
+            "confidence": 0.99,
+            "symbols": [
+             {
+              "text": "g"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

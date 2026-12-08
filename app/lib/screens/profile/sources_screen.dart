@@ -235,7 +235,7 @@ class SourcesScreen extends StatelessWidget {
           'The allergen groups follow the major food allergens in the Codex labelling standard.',
       [
         'Codex Alimentarius. General Standard for the Labelling of Prepackaged Foods (CXS 1-1985), foods and ingredients known to cause hypersensitivity.',
-        'Google Cloud Vision API (text recognition used to read label photos).',
+        'Google ML Kit text recognition, Latin script (reads label photos on the phone).',
       ],
       caveat: 'Text recognition can misread a label and the synonym list cannot cover every ingredient name. Always read the printed label if your allergy is serious.',
     ),

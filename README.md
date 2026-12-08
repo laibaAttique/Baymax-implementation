@@ -23,7 +23,7 @@ Final-year project (COMSATS University Islamabad). Flutter app, Express API, two
    flutter run
    ```
    You need access to the `baymax-148da` Firebase project. In its console enable Authentication → Email/Password and Google.
-3. Backend (only needed for the allergy-scanner photo reading): `cd backend && cp .env.example .env && npm install && npm start`.
+3. Allergy scanner: label photos are read **on the phone with Google ML Kit** (free, no key, no backend needed). Optional cloud OCR instead: run the app with `--dart-define=OCR_ENGINE=cloud` and start the backend (`cd backend && cp .env.example .env && npm install && npm start`) with **either** `GOOGLE_VISION_KEY_FILE` (service-account JSON, kept in the git-ignored `backend/secrets/`) **or** `GOOGLE_VISION_API_KEY` in `backend/.env`; Cloud Vision needs billing enabled on the Google Cloud project. Backend tests: `npm test` (Vision is faked).
 
 ## Data
 

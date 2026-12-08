@@ -125,19 +125,19 @@ void main() {
     await _pump(tester, AllergenResultScreen(result: result));
 
     expect(tester.takeException(), isNull);
-    expect(find.text('ALLERGEN DETECTED'), findsOneWidget);
+    expect(find.text('POSSIBLE ALLERGEN MATCH'), findsOneWidget);
     await tester.tap(find.text('OK, Got It'));
     await tester.pumpAndSettle();
-    expect(find.text('2 allergens found'), findsOneWidget);
+    expect(find.text('2 possible allergen matches'), findsOneWidget);
     expect(find.text('milk powder'), findsOneWidget);
   });
 
-  testWidgets('Allergen result screen shows safe state without a dialog', (tester) async {
+  testWidgets('Allergen result screen shows no-match state without a dialog or a safety claim', (tester) async {
     final result = AllergenMatcher.analyze('Ingredients: rice, salt, water', ['Dairy']);
     await _pump(tester, AllergenResultScreen(result: result));
 
     expect(tester.takeException(), isNull);
-    expect(find.text('ALLERGEN DETECTED'), findsNothing);
-    expect(find.text('No allergens found'), findsOneWidget);
+    expect(find.text('POSSIBLE ALLERGEN MATCH'), findsNothing);
+    expect(find.text('No match found'), findsOneWidget);
   });
 }

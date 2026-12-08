@@ -102,8 +102,9 @@ class InboxService {
   static AppNotification allergen(List<String> allergens, DateTime now) => AppNotification(
         id: 'allergen-${now.millisecondsSinceEpoch}',
         type: NotificationType.allergenAlert,
-        title: 'Allergen found in a scanned product',
-        body: 'The label contains ${allergens.join(' and ')}, which ${allergens.length > 1 ? 'are' : 'is'} on your allergy list. Avoid this product.',
+        // Allergy scanner: OCR and matching can be wrong, so this reports a possible match and points to the label.
+        title: 'Possible allergen in a scanned product',
+        body: 'A scanned label may contain ${allergens.join(' and ')}, which ${allergens.length > 1 ? 'are' : 'is'} on your allergy list. Check the printed label.',
         createdAt: now,
         route: 'scanner',
       );

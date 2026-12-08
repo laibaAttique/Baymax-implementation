@@ -68,15 +68,15 @@ void main() {
         expected: verdict, table: 'DT-M10-1 Allergen verdict (errs toward warning)', conds: {'Allergy listed': listed, 'Allergen in ingredients': direct, '"May contain" statement': trace}, actions: verdict,
         run: () {
           final r = AllergenMatcher.analyze(label, allergies);
-          final got = r.hasDirectHit ? 'Not safe: ingredient found' : (r.traceAllergens.isNotEmpty ? 'Not safe: possible trace' : 'Safe');
-          return same(got, verdict, say: 'Verdict = "$got" (safe = ${r.isSafe})');
+          final got = r.hasDirectHit ? 'Warning: ingredient match' : (r.traceAllergens.isNotEmpty ? 'Warning: possible trace' : 'No match found');
+          return same(got, verdict, say: 'Verdict = "$got" (no match = ${r.noMatchFound})');
         });
-    rule('ATC-M10-B01', 'Yes', 'Yes', 'No', 'Ingredients: wheat flour, milk powder, salt', ['Dairy'], 'Not safe: ingredient found');
-    rule('ATC-M10-B02', 'Yes', 'No', 'Yes', 'Ingredients: rice, salt. May contain traces of milk.', ['Dairy'], 'Not safe: possible trace');
-    rule('ATC-M10-B03', 'Yes', 'No', 'No', 'Ingredients: rice, salt, water', ['Dairy'], 'Safe');
-    rule('ATC-M10-B04', 'No', 'Yes', 'No', 'Ingredients: wheat flour, milk powder, salt', ['Nuts'], 'Safe');
-    rule('ATC-M10-B05', 'Yes', 'Yes', 'Yes', 'Ingredients: milk powder, salt. May contain traces of milk.', ['Dairy'], 'Not safe: ingredient found');
-    rule('ATC-M10-B06', 'No', 'No', 'Yes', 'Ingredients: rice, salt. May contain traces of milk.', ['Nuts'], 'Safe');
+    rule('ATC-M10-B01', 'Yes', 'Yes', 'No', 'Ingredients: wheat flour, milk powder, salt', ['Dairy'], 'Warning: ingredient match');
+    rule('ATC-M10-B02', 'Yes', 'No', 'Yes', 'Ingredients: rice, salt. May contain traces of milk.', ['Dairy'], 'Warning: possible trace');
+    rule('ATC-M10-B03', 'Yes', 'No', 'No', 'Ingredients: rice, salt, water', ['Dairy'], 'No match found');
+    rule('ATC-M10-B04', 'No', 'Yes', 'No', 'Ingredients: wheat flour, milk powder, salt', ['Nuts'], 'No match found');
+    rule('ATC-M10-B05', 'Yes', 'Yes', 'Yes', 'Ingredients: milk powder, salt. May contain traces of milk.', ['Dairy'], 'Warning: ingredient match');
+    rule('ATC-M10-B06', 'No', 'No', 'Yes', 'Ingredients: rice, salt. May contain traces of milk.', ['Nuts'], 'No match found');
   });
 
   // ---------------------------------------------------------------- DT-3 Pay button (Module 15)

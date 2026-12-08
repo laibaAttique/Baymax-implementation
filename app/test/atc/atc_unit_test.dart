@@ -362,13 +362,13 @@ void main() {
   group('Module 10 allergen matching', () {
     const label = 'INGREDIENTS: Wheat flour, sugar, milk powder, soy oil, peanut butter, salt, emulsifier (E322).';
     atc('ATC-M10-U01', req: 'M10-FR3', objective: 'Allergens on a label are found for a user with those allergies', input: 'label with wheat, milk, soy, peanut; allergies Dairy, Nuts, Gluten, Soy, Shellfish',
-        expected: 'Dairy, Nuts, Gluten and Soy found; not safe', run: () {
+        expected: 'Dairy, Nuts, Gluten and Soy found', run: () {
           final r = AllergenMatcher.analyze(label, ['Dairy', 'Nuts', 'Gluten', 'Soy', 'Shellfish']);
           final found = (r.allergensFound.toList()..sort()).join(', ');
-          return check(r.allergensFound.length == 4 && !r.isSafe && !r.allergensFound.contains('Shellfish'), 'Found: $found; safe = ${r.isSafe}');
+          return check(r.allergensFound.length == 4 && !r.noMatchFound && !r.allergensFound.contains('Shellfish'), 'Found: $found; no match = ${r.noMatchFound}');
         });
     atc('ATC-M10-U02', req: 'M10-FR3', objective: 'Only the user\'s own allergies are checked', input: 'same label; allergy Shellfish only',
-        expected: 'Product is safe', run: () { final r = AllergenMatcher.analyze(label, ['Shellfish']); return check(r.isSafe, 'Safe = ${r.isSafe}'); });
+        expected: 'No allergen match found', run: () { final r = AllergenMatcher.analyze(label, ['Shellfish']); return check(r.noMatchFound, 'No match = ${r.noMatchFound}'); });
     atc('ATC-M10-U03', req: 'M10-FR4', objective: 'Look-alike ingredients are not flagged', input: 'coconut milk, cocoa butter, rice flour, nutmeg, eggplant, almond milk; allergies Dairy, Gluten, Nuts, Eggs',
         expected: 'Only Nuts (almond milk)', run: () {
           final r = AllergenMatcher.analyze('Ingredients: coconut milk, cocoa butter, rice flour, nutmeg, eggplant, almond milk', ['Dairy', 'Gluten', 'Nuts', 'Eggs']);
@@ -383,9 +383,9 @@ void main() {
           return check(r.allergensFound.contains('Dairy') && !exact, 'Found: ${r.allergensFound.join(', ')}; exact match = $exact');
         });
     atc('ATC-M10-U06', req: 'M10-FR6', objective: '"May contain" statements are reported as trace risk', input: '"May contain traces of peanuts and milk"; allergies Nuts, Dairy',
-        expected: 'No direct hit; trace allergens Nuts and Dairy; not safe', run: () {
+        expected: 'No direct hit; trace allergens Nuts and Dairy', run: () {
           final r = AllergenMatcher.analyze('Ingredients: rice, salt. May contain traces of peanuts and milk.', ['Nuts', 'Dairy']);
-          return check(!r.hasDirectHit && r.traceAllergens.length == 2 && !r.isSafe, 'Direct hit = ${r.hasDirectHit}; trace: ${r.traceAllergens.join(', ')}; safe = ${r.isSafe}');
+          return check(!r.hasDirectHit && r.traceAllergens.length == 2 && !r.noMatchFound, 'Direct hit = ${r.hasDirectHit}; trace: ${r.traceAllergens.join(', ')}; no match = ${r.noMatchFound}');
         });
   });
 
