@@ -194,17 +194,25 @@ void main() {
       expect(avg[5], 500);
     });
 
-    testWidgets('body transformation states that it is a straight line, not a model', (tester) async {
-      final weights = [for (var i = 0; i < 8; i++) WeightPoint(DateTime(2026, 10, 14).subtract(Duration(days: 26 - i * 3)), 60 - i * 0.2)];
+    testWidgets('body transformation shows the calorie-based prediction', (tester) async {
+      final today = DateTime(2026, 10, 14);
+      final weights = [for (var i = 0; i < 8; i++) WeightPoint(today.subtract(Duration(days: 26 - i * 3)), 60 - i * 0.2)];
+      final profile = HealthProfile(fullName: 'T', dob: '1995-05-05', gender: 'Female', heightValue: 165, weightValue: 60, medicalConditions: const [],
+          foodAllergies: const [], primaryGoal: 'Lose Weight', activityLevel: 'Moderately Active', workoutFrequency: 3, targetWeightValue: 57);
       await _pump(
-        tester,
-        BodyTransformScreen(loader: () async => BodyTransformData(projectWeight(weights: weights, today: DateTime(2026, 10, 14), targetKg: 57), weights, 57, 60)),
-      );
+          tester,
+          BodyTransformScreen(
+              loader: () async => BodyTransformData(
+                  profile: profile,
+                  weights: weights,
+                  intake: {for (var i = 0; i < 20; i++) today.subtract(Duration(days: i)): 1600.0},
+                  planTargetKcal: 1500,
+                  today: today)));
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('Trend weight now'), findsOneWidget);
-      expect(find.textContaining('At this pace you would reach 57.0 kg'), findsOneWidget);
-      await tester.scrollUntilVisible(find.textContaining('not a prediction model'), 300);
-      expect(find.textContaining('not a prediction model'), findsOneWidget);
+      expect(find.text('In 30 days'), findsOneWidget);
+      expect(find.textContaining('Gradient Boosting'), findsNothing);
+      await tester.scrollUntilVisible(find.byKey(const Key('forecast-disclaimer')), 300);
+      expect(find.textContaining('not a guarantee'), findsOneWidget);
     });
 
     testWidgets('specialists screen: the chatbot button works', (tester) async {

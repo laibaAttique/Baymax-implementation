@@ -47,6 +47,54 @@ Found while writing the cases: nothing in the app failed; the only defects were 
 
 Newest first. Format: date · what changed · files · why.
 
+### 2026-12-05 (later) — Module 11: workouts marked on the prediction chart (user's request)
+
+- **Chart** (`widgets/forecast_chart.dart`): completed workouts as green dumbbell markers along the bottom, this week's planned-but-not-done workouts as rings, a dashed "without workouts" prediction with the gap to the real prediction shaded green, "Today" divider, solid prediction line, the prediction draws itself in again when it changes (e.g. after a workout is marked done); tapping a past day shows that day's weigh-in and workout.
+- **Screen:** "This week's workouts" strip (Mon–Sun: done tick, planned, missed in amber, rest; "N of M done" and a progress bar) and a banner under the chart: "Your N workouts (X kcal) put you Y kg lower in 30 days than without them". `energyForecast(withoutWorkouts: true)` added; plan workout weekdays passed in from the plan.
+- Tests: `energy_forecast_test.dart` 28 (week strip, markers, effect, marking a missed workout updates all three). Full suite 1,089 passed, 4 skipped. Installed on the phone.
+
+### 2026-12-05 — Module 11 screen simplified after testing on the phone (user's feedback)
+
+- **Bug (user):** marking the week's workouts done did not move the chart. Cause: without 7 days of meals logged only "Following my plan" was shown, which always assumed every planned workout; and when the workouts done matched the plan, the estimate equalled the profile formula, which already counts planned exercise. Fix: one prediction that always uses the workouts actually completed (meals from the food log after 7 logged days, otherwise the diet plan's target), plus one "if you complete all planned workouts" line. The screen also reloads when a workout is marked done (`ActivityService.changes`).
+- Decluttered: scenario toggle, long explanations, straight-line and Gradient Boosting sections removed from the screen; calculation and accuracy check moved into collapsed sections; one-line disclaimer. The trained model and its pipeline stay in `ml/body_forecast` and the assets as project records but are no longer loaded by the app.
+- Tests: `energy_forecast_test.dart` 26 (workouts done change the prediction, with logged meals and with the diet plan). Full suite 1,087 passed, 4 skipped. Installed on the phone.
+
+### 2026-12-04 (later) — Module 11: calorie-based weight prediction (user's request)
+
+- **Decision (user):** predict weight and the target date from what the user eats (food log / plan target) and burns (completed workouts), checked against their real weigh-ins. A trained model cannot learn this yet (no dataset has intake + exercise + weight over months), so it is an energy-balance model, labelled as such; the Gradient Boosting section stays as the AI model check.
+- `services/energy_forecast_service.dart` (new): inputs from the last 28 days (complete food-log days only, rule from Module 3; workout kcal from `users/{uid}/activity`; plan target and planned workout kcal); body's use = Module 2 formula ± (workouts done − planned), then checked against weigh-ins with the Module 3 `estimateMaintenance` (same plausibility check and ±10/15 % limits); day-by-day simulation at 7,700 kcal/kg with use falling 10 kcal × activity factor per kg lost (so weight levels off); band from formula/logging uncertainty, narrowed by the weigh-in check; goal date with an earliest–latest range, or "levels off around X kg" / "not moving toward"; warnings for loss > 1 kg/week, gain > 0.5 kg/week and logged intake below BMR (advice to see a doctor/dietitian, never what to eat); under-18s excluded; "earlier prediction vs what happened" replayed from stored logs.
+- Screen rewritten again: two scenarios ("Like my last 4 weeks" / "Following my plan"), now / 30 days / target date, chart, milestones, progress since the first weigh-in (fix: the earlier version used the profile weight, which `logWeight` keeps current), "Where the numbers come from" card, earlier prediction vs actual, AI model (Gradient Boosting) card with the metrics. The straight-line "what if" card is gone from this screen. Loader also reads the food log and activity (existing services, own records only, nothing written).
+- `body_forecast_service.dart`: `OutlookCurve` shared by both predictions (chart and replay).
+- Tests: `test/energy_forecast_test.dart` 23; `body_forecast_test.dart` screen tests moved there (now 21); `ui_test.dart` updated. Full suite: 1,084 passed, 4 skipped.
+
+### 2026-12-04 — Module 11 (Predictive Body Transformation Engine): Gradient Boosting trained and evaluated; failed its gate, so the app shows a measured range
+
+- **Data:** PMData (Thambawita et al. 2020, CC BY-NC 4.0): 15 people's real daily weigh-ins over ~5 months plus age, sex and height (`ml/body_forecast/download_pmdata.py`, git-ignored `data/`). Other candidates rejected (synthetic, too short, or no history). No body-fat labels anywhere, so body fat is not predicted. No records generated.
+- **Pipeline** `ml/body_forecast/train.py`: cleaning (missing values, same-day duplicates, one typo), features only the app also has (Module 2 age/sex/height/BMI + 28-day weigh-in trend), target = change at 1–30 days, leave-one-person-out evaluation against "no change" and the existing straight line, MAE/RMSE/R² per milestone, per-person wins, 80 % error bands, gate, export to `assets/models/body_forecast_gbr.json` + `evaluation.json`. `test_train.py` (8 tests), `make_test_fixture.py` (Dart parity fixture).
+- **Result:** day-30 MAE 0.93 kg (GB) vs 0.92 (no change) vs 1.61 (straight line); R² ≈ 0.03. GB beats the straight line for 14/15 people but is not ≥5 % better than "no change" → **gate failed**; the model's numbers are not shown. Full table and the list of what data is missing: `ml/README.md` section 7.
+- **App:** `services/body_forecast_service.dart` (features as in train.py, model + evaluation loading, outlook, "earlier outlook vs actual" recomputed from stored weigh-ins, goal-aware wording without calorie or exercise advice, no target dates beyond the data). `widgets/forecast_chart.dart` (tap/drag read-out). `screens/analytics/body_transform_screen.dart` rewritten: likely range for 30 days, milestones at 7/14/21/30 days, progress from the Module 2 starting weight to the target, earlier outlook vs actual, the straight line kept only as a labelled "what if" (its weeks-to-target line removed from this screen), model-check table with the gate reasons, disclaimer. The screen switches to the GB estimate by itself if a retrained file has `gate_passed: true`.
+- **Data access:** reads only the Module 2 profile (UserSession) and `users/{uid}/weights` through the existing services; nothing written, no new database paths, no rules change.
+- Not changed: the chatbot still uses the straight-line `projectWeight` for its weight answers (other module).
+- Tests: `test/body_forecast_test.dart` 27 (Python parity, model file, gate consistency, both outlook paths, out-of-range inputs, missing data, replay, goal wording, screen states, chart interaction); `ui_test.dart` body-transformation test updated. Full suite: 1,067 passed, 4 skipped.
+
+### 2026-12-03 (later) — Allergy scanner OCR moved onto the phone (Google ML Kit)
+
+- **Decision (user):** Cloud Vision needs a billing account on `baymax-148da` (a real call with the new service-account key was refused: "This API method requires billing to be enabled"), so label OCR now runs **on the phone with Google ML Kit text recognition** (`google_mlkit_text_recognition` 1.0.3, Latin model bundled; compileSdk 36 / minSdk 21, no NDK). Free, no key, works offline, the photo is not uploaded.
+- `lib/services/on_device_ocr.dart` (new): ML Kit reader; text plus mean word confidence (ML Kit gives confidence on Android only). `ocr_service.dart`: `LabelPhoto` (bytes + file path), `OcrException`, `OcrConfig` — on-device by default, the Cloud Vision backend route stays available with `--dart-define=OCR_ENGINE=cloud` (and on the web). Parsing, matching and screens unchanged.
+- The privacy notice (`widgets/brand.dart`) and the Sources screen now say label photos are read on the phone, not sent to Google Cloud Vision.
+- `backend/.env`: the key-file path had been put in `GOOGLE_VISION_API_KEY`; moved to `GOOGLE_VISION_KEY_FILE`. The key authenticates; Vision itself waits for billing.
+- Tests: `allergy_scanner_test.dart` 38 (ML Kit result conversion, default engine, on-device failure). **ML Kit itself has not run on a phone yet**; the 0.70 "hard to read" threshold was chosen for Vision and is not calibrated for ML Kit's confidence.
+
+### 2026-12-03 — Module 10 (Allergy & Ingredient Scanner) completed on top of the existing scanner
+
+The scanner already existed (called Module 8 in this file); it was extended, not replaced. Allergies still come only from the health profile (`users/{uid}/profile/foodAllergies`, profiling step 2) and are never asked for or written.
+- **Backend** (`backend/services/vision.js` new, `routes/scan.js` rewritten): Vision client that uses a service-account key file (`GOOGLE_VISION_KEY_FILE`, preferred) or an API key sent in the `X-Goog-Api-Key` header (it was in the URL before). Checks the upload (base64, ≤ 8 MB, JPEG/PNG/WebP/GIF/BMP/TIFF; HEIC refused), 30 s timeout, per-user limit (`SCAN_RATE_LIMIT`, default 30 per 15 min, each scan is a paid call), clear status codes (503 not configured, 422 unreadable image, 504 timeout, 502 Vision failure), returns the mean word confidence. Neither the image nor the text is logged. `npm test` now runs `backend/test/scan.test.js` (22 tests, Vision faked; the Vision fixture is hand-written in the documented response shape, not captured from Google).
+- **Parsing** (`lib/services/ingredient_parser.dart` new): ingredient list after the heading up to the nutrition/storage text, words hyphenated across lines re-joined, percentages and "2% or less of" dropped, E-numbers kept, duplicates removed; the label's "Contains: …" statement and "may contain / made in a factory that handles …" statements extracted separately.
+- **Matching** (`allergen_matcher.dart`, `utils/fuzzy.dart`): RapidFuzz `fuzz.ratio` and `fuzz.partial_ratio` ported to Dart and checked against the real library (`ml/allergen_matching/make_rapidfuzz_reference.py` → `test/fixtures/rapidfuzz_reference.json`, 440 pairs, RapidFuzz 3.14.3). Spelling variants need ratio ≥ 80 **and** the old Levenshtein budget (ratio alone passes almond/salmon at 83); words fused by OCR ("wheatflour") are a possible match; each hit carries its kind and score. `isSafe` renamed `noMatchFound`.
+- **Screens**: photo preview with a scanning overlay; inline error cards with "Try again" (no text, server not configured, offline, unreadable image, allergies not loadable — then the label is not checked); results lead with a verdict that never says "safe", a red banner naming each ingredient and the allergy it may match, red/green rows with a legend, an amber "Precautionary statements" section, notes for low OCR confidence (< 0.70, an untuned heuristic), a missing heading and an unnamed "Other" allergy, a disclaimer, and "Scan another product". The invented "avoid this product / look for alternatives" recommendation was removed, and the inbox notification now says "may contain … check the printed label".
+- Tests: `test/allergy_scanner_test.dart` (34). Existing allergy tests reworded for the new texts (`screens_test`, `logic_test`, `atc/*`): same checks, no "safe" wording.
+- **Not done / not verified:** no Vision credential is set, so OCR has never run against Google; nothing was run on a phone; the 0.70 confidence threshold and the fuzzy cut-offs are not tuned on real label photos.
+
 ### 2026-10-18 — Posture thresholds calibrated on real people (free-exercise-db photos)
 
 - New on-device test `integration_test/dataset_pose_validation_test.dart`: the app's own MediaPipe model and engine on the Redmi Note 11, applied to the two real photos (start/end) of 280 camera-tracked exercises. Person detected in both photos for 94–100 % per pattern. Before calibration only 24 % of real rep pairs were countable and 31 % of correct demonstrations triggered a false correction.
@@ -800,11 +848,14 @@ Status as of 2026-10-09 (end of the development-phase push). `[x]` implemented a
 
 ### Module 8 — Allergy & Ingredient Scanner
 
-- [~] FR-1 Scan product label (camera/gallery; needs a device test).
-- [~] FR-2 OCR via Google Vision API (backend proxy done; **needs `GOOGLE_VISION_API_KEY`**).
-- [x] FR-3 Compare with the user’s allergy list.
-- [x] FR-4 Fuzzy matching.
-- [~] FR-5 High-priority alert: in-app modal + banner + haptic. Push notification via FCM belongs to Module 14.
+(Module 10 in the merged report / `ATC-M10-*` test IDs.)
+
+- [~] FR-1 Scan product label (camera/gallery with preview; needs a device test).
+- [~] FR-2 OCR: **Google ML Kit on the phone** (default; free, offline; not yet run on a device). Optional Google Cloud Vision through the backend (`OCR_ENGINE=cloud`; key set, needs billing on the project).
+- [x] FR-3 Compare with the user’s saved allergies (read from the health profile, never asked again, never changed).
+- [x] FR-4 Fuzzy matching (RapidFuzz `ratio`/`partial_ratio` ported to Dart, checked against RapidFuzz 3.14.3 on 440 pairs).
+- [~] FR-5 High-priority alert: in-app modal + red banner (ingredient → allergy) + haptic + inbox notification. FCM push belongs to Module 14.
+- [x] "May contain" statements shown separately as precautionary warnings; accuracy disclaimer on every screen; no "safe" verdict.
 
 ### Module 12 — AI Chatbot
 

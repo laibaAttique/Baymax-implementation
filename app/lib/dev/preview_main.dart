@@ -48,7 +48,6 @@ import '../services/progress_service.dart';
 import '../services/realtime_db.dart';
 import '../services/user_session.dart';
 import '../services/user_settings_service.dart';
-import '../services/weight_projection.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_drawer.dart';
 
@@ -118,7 +117,15 @@ Widget _screen(String name) {
         ),
       );
     case 'body':
-      return BodyTransformScreen(loader: () async => BodyTransformData(projectWeight(weights: weights, today: DateTime.now(), targetKg: 56), weights, 56, 58));
+      return BodyTransformScreen(
+          loader: () async => BodyTransformData(
+              profile: UserSession.instance.profile!,
+              weights: weights,
+              intake: {for (var i = 0; i < 28; i++) DateTime.now().subtract(Duration(days: i)): 1650.0 + (i % 3) * 120},
+              workoutKcal: {for (var i = 0; i < 28; i += 2) DateTime.now().subtract(Duration(days: i)): 240},
+              planTargetKcal: UserSession.instance.profile!.dailyCalorieTarget,
+              plannedExerciseKcalPerDay: 140,
+              today: DateTime.now()));
     case 'specialists':
       return SpecialistsScreen(loader: () async => SpecialistsData(_demoSpecialists, {for (final s in _demoSpecialists) s.id: DateTime.now().add(const Duration(hours: 20))}), loadBooked: (_) async => <int>{}, book: _demoBook, loadAppointments: () async => _demoAppointments);
     case 'payment':

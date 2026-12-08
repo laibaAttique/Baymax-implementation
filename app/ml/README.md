@@ -1,11 +1,12 @@
 # Baymax — Phase 2: model training
 
-Three models, one per module. Allergy scanning (Module 8) needs no training and is not part of this folder.
+Four models, one per module. Allergy scanning (Module 8) needs no training and is not part of this folder.
 
 | Module | Model | Dataset | Trained here? | Ships as |
 |---|---|---|---|---|
 | 2 | Logistic Regression health-risk classifier | CDC Diabetes Health Indicators (UCI 891) | **Yes** | `assets/models/health_classifier.json` + `.tflite` |
 | 3 | Gradient Boosting workout-calorie model | Gym Members Exercise Dataset (Kaggle) | Cleaned and tested here — **blocked: the data is not physiologically realistic** (see section 4) | `assets/models/calorie_gb.json` (not produced) |
+| 11 | Gradient Boosting 30-day weight outlook | PMData (15 people's real weigh-ins) | **Yes — trained and evaluated; did not pass its accuracy check, so the app shows a measured range instead** (see section 7) | `assets/models/body_forecast_gbr.json` |
 | 7 | MobileNetV2 food recognizer | Food-101 (downloaded, cleaned) + your own Pakistani photos | Dataset cleaned and packaged; **train on Kaggle (GPU)** | `assets/models/food_classifier.tflite` + `food_classifier_labels.json` |
 
 The app already contains the code that uses all three. **Each model switches on by itself when its file is in `assets/models/`**; without the file the app keeps using the rule-based version. No code changes are needed.
@@ -23,6 +24,7 @@ The app already contains the code that uses all three. **Each model switches on 
 | **Indian food images** on Hugging Face | https://huggingface.co/datasets/rajistics/indian_food_images | not stated | ~6K images, 20 classes | Metadata checked via the HF API. |
 | **Pakistani food** (object detection, Roboflow) | https://universe.roboflow.com/calgenie/pakistani_food | CC BY 4.0 | small | Listed in search results; the site refused automated access. Detection format, not per-dish folders — export as classification or crop the boxes. |
 | Your own photos of Pakistani dishes | — | yours | — | **Recommended.** No Kaggle/UCI dataset of Pakistani dishes was found. 50–100 phone photos per dish (biryani, karahi, nihari, haleem, daal, roti…) will help far more than another foreign dataset. |
+| **PMData** (Module 11) | Original: https://datasets.simula.no/pmdata/ — file mirror used: https://huggingface.co/datasets/aai530-group6/pmdata | **CC BY-NC 4.0** (non-commercial) | 16 people, ~5 months; only `reporting.csv` and `participant-overview.xlsx` are used | Downloaded with `body_forecast/download_pmdata.py`. p15's weight file is missing on the mirror. Weights are mostly whole kilograms. |
 | **IAEA doubly-labelled-water database** (measured daily energy expenditure) | https://doubly-labelled-water-database.iaea.org/home | by application | 6,000+ measurements | **Not downloadable** — access is by request. This is the right data for the scope's "optimise calorie targets"; the team should apply (ask your supervisor). |
 | 2024 Compendium of Physical Activities | https://pacompendium.com | — | — | Already used for exercise energy values. |
 
@@ -120,5 +122,49 @@ Copy the files into `assets/models/` and rebuild. The app loads each one if pres
 | `health_classifier.json` | `UserSession` → `HybridHealthClassifier` (classification screen) |
 | `calorie_gb.json` | `UserSession` → `PlanGenerator` (workout calories show "Calories (AI)"). **Not currently produced — see section 4.** |
 | `food_classifier.tflite` + `food_classifier_labels.json` | `TfliteFoodClassifier` (Diet → Log Food → Scan Food) |
+| `body_forecast_gbr.json` | `BodyForecastModel` → Body transformation screen. Its numbers are used only if `gate_passed` is true in the file. |
 
 To change the catalogue (add dishes so the model can recognise them): edit `assets/data/foods.json`, run `node Baymax-main/tools/seed_firestore.js <file> --collection foods`, add the new class to `class_map.py` and retrain.
+
+---
+
+## 7. Module 11 — Gradient Boosting 30-day weight outlook (trained and evaluated; not used for predictions)
+
+```bash
+cd ml/body_forecast
+python -I download_pmdata.py        # PMData into data/pmdata (git-ignored)
+python -I train.py                  # writes ../../assets/models/body_forecast_gbr.json and evaluation.json
+python -I make_test_fixture.py      # Dart parity fixture: ../../test/fixtures/body_forecast_reference.json
+python -I test_train.py -v          # unit tests (no dataset needed)
+```
+Needs numpy, pandas, scikit-learn and openpyxl (for the participant sheet).
+
+**Why PMData.** The scope asks for a model of how a person's body changes over 30 days, so the data must follow the same people over months. Datasets checked and rejected: DietDiary (1–2 weeks per person, no age/sex), FitLife360 and the Kaggle "weight change" sets (synthetic or estimated, not measured), the Gym Members set (one row per person, no history). PMData has real daily self-reported weights for 16 people over about 5 months, plus age, sex and height. No body-fat measurements exist in any of them, so body fat is **not** predicted.
+
+**Inputs** (only what the app has): age, sex, height and BMI from the Module 2 profile; from the user's own weigh-ins in the last 28 days: number of weigh-ins, days covered, 28- and 14-day slope, scatter around the line, last weigh-in minus the line, and the horizon (1–30 days). **Output:** weight change from the current trend weight. The app's rule for when a forecast can be made (at least 4 weigh-ins over at least 14 days) is used for the training rows too.
+
+**Cleaning:** missing weights dropped; same-day duplicates merged (median; the app also stores one per day); one typo removed (p16, 78 kg among 65 kg readings); p15 skipped (no file). 15 people, 1,162 weigh-ins, 970 anchor days, 23,143 rows. No records were generated.
+
+**Evaluation:** leave-one-person-out (each person is tested by a model that never saw them; rows of one person never appear in both train and test). Compared with "no change" (weight stays at today's trend weight) and with the app's existing straight-line projection.
+
+| Day | Gradient Boosting MAE / RMSE / R² | No change MAE / R² | Straight line MAE / R² | GB beats no change / straight line (of 15 people) |
+|---|---|---|---|---|
+| 7 | 0.53 / 0.69 / −0.02 | 0.51 / −0.01 | 0.60 / −0.41 | 8 / 11 |
+| 14 | 0.70 / 0.89 / 0.00 | 0.68 / −0.01 | 0.90 / −0.82 | 5 / 14 |
+| 21 | 0.85 / 1.06 / 0.03 | 0.84 / −0.01 | 1.22 / −1.28 | 8 / 14 |
+| 30 | 0.93 / 1.16 / 0.03 | 0.92 / −0.01 | 1.61 / −2.17 | 8 / 14 |
+
+Hyper-parameters were fixed before evaluation (200 trees, depth 2, learning rate 0.03, at least 40 rows per leaf, subsample 0.8). Two other settings were run for the report only and were no better (depth 3: day-30 MAE 1.02; weigh-ins only, no profile values: 0.90).
+
+**Result: the gate failed.** To be used, the model had to be at least 5 % more accurate than "no change" at every milestone and better for at least half the people. It is about as accurate as "no change" (R² ≈ 0): with this data, recent weigh-ins and profile values do not predict where weight goes next. It *is* much better than the straight line (which overshoots badly at 30 days). `body_forecast_gbr.json` ships with `gate_passed: false`, so the app does **not** show its numbers; the screen's "AI model (Gradient Boosting)" card shows this table, the reasons, and the measured natural range (±0.93 kg at 7 days, ±1.35 kg at 30 days for 8 in 10 people).
+
+**What is missing for a real forecaster**
+- People who are *trying* to change weight. PMData's participants were mostly stable (2–4 kg range over 5 months) and had no stated goals; Baymax users with a Lose Weight or Gain Muscle goal behave differently, and this data cannot show how.
+- More people: 15 is far too few for a model that should generalise. Hundreds of people with 2+ months of weigh-ins would be a reasonable start.
+- What drives change: logged food intake and activity alongside the weigh-ins (PMData has Fitbit activity but no calorie intake), and the person's goal and plan.
+- Finer weights: most PMData readings are whole kilograms, which hides changes under about 0.5 kg.
+- Body composition labels (e.g. DEXA or bio-impedance) if body fat is ever to be predicted.
+
+**What the app predicts instead (built 2026-12-04):** a calorie-based (energy-balance) prediction from the user's own food log, completed workouts and plan target, checked against their weigh-ins with the Module 3 estimator — `lib/services/energy_forecast_service.dart`. It is a physiological model, not trained, and the screen says so.
+
+**Recommended next steps:** (1) collect consented, anonymised data from Baymax itself — the app already stores weigh-ins, food logs, workouts and the goal per user — and rerun `train.py` on it; the screen switches to the model automatically once a file with `gate_passed: true` is shipped. (2) Until then, if a goal-based projection is wanted, use an established energy-balance model (e.g. the NIH Body Weight Planner, Hall et al., *Lancet* 2011) on the user's logged intake, clearly labelled as a physiological model, not ML.
