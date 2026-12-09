@@ -119,6 +119,12 @@ Found while writing the cases: nothing in the app failed; the only defects were 
 
 Newest first. Format: date · what changed · files · why.
 
+### 2026-12-09 — Module 7 (Emotion-aware recommendation) dropped; Home mood check-in removed (team decision)
+
+- The emotion-aware recommendation engine was never built. The only related UI, the Home dashboard mood check-in (report M3-FR4 "Quick mood selector"), is removed: `services/mood_service.dart` deleted, the card taken off `home_dashboard.dart`, tests ATC-M3-U01, ATC-M3-U02 and ATC-M3-F05 deleted (also in `docs/test-cases/test_code`).
+- Database rules: `users/{uid}/moods` removed from `database.rules.json` and the API emulator copy. **Not deployed:** the live rules still allow mood writes (harmless, nothing writes there now); any mood entries already saved stay in the database until deleted.
+- Docs: `requirements.py` marks M3-FR4 as removed (NI); the Chapter 5 CSVs, docx and raw results are still the earlier run and list the three deleted cases until `tools/run_all.sh` is run again. Portal and API README no longer mention emotion panels; the Chapter 4 builder no longer mentions the mood selector.
+
 ### 2026-12-08 — Merged Amna's-work into Laiba-Attique (6 conflicts resolved)
 
 - **Module 11:** both versions kept. The main screen is the calorie-based prediction from logged meals and completed workouts (with the workout markers); Amna's what-if planner (`body_forecast.dart`, `transform_forecast_screens.dart`: choose a calorie change and workouts a week, fat and lean mass, Hall/Forbes) opens from a "Try a what-if plan" link on that screen (hidden under 18). Her tests moved to `test/body_forecast_whatif_test.dart`; the hub test was rewritten for the merged screen.

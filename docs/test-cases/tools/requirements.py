@@ -18,7 +18,7 @@ REQS = {
         (10, "Classify user as Healthy, Overweight, Obese, At-Risk, Cardiac or Diabetic", ""), (11, "Display AI health insight, risk factors and recommendations", ""),
         (12, "Store classification result in the user profile for all other modules", "")],
     3: [(1, "Personalized greeting with user name", ""), (2, "Today's activity stats: Calories Burned, Active Minutes, Step Count", "P"), (3, "Upcoming workout card", ""),
-        (4, "Quick mood selector", ""), (5, "Quick Access grid", "P"), (6, "Floating AI Chatbot button", ""), (7, "Bottom navigation bar", ""), (8, "Notification bell icon", "")],
+        (4, "Quick mood selector (removed from the app by the team)", "NI"), (5, "Quick Access grid", "P"), (6, "Floating AI Chatbot button", ""), (7, "Bottom navigation bar", ""), (8, "Notification bell icon", "")],
     4: [(1, "Apply medical restriction rules based on health classification before generating a plan", ""), (2, "Select workout template appropriate to the health category", ""),
         (3, "Adjust exercise intensity based on health category", ""), (4, "Optimize calorie targets using Gradient Boosting (built as an adaptive energy-balance algorithm instead)", "P"),
         (5, "Generate a weekly workout schedule with exercises, sets, reps and intensity badges", ""), (6, "Exercise Detail screen with muscles, metrics and technique steps", "")],

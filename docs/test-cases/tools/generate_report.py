@@ -273,7 +273,7 @@ def image(rid, cx, cy, name='Figure'):
 GROUP_TITLES = {  # module -> (what is tested, objective) for the unit-test groups
     1: ('Validators and LoginGuard', 'To ensure the registration validators accept valid input, reject invalid input at the stated boundaries, and that five failed logins lock the account for 15 minutes.'),
     2: ('HealthCalc and the health classifiers', 'To ensure BMI, BMR, age and unit conversion are calculated correctly, that the rule-based classifier follows the clinical rules, and that the Logistic Regression model never overrides a reported condition.'),
-    3: ('Mood suggestions and the workout card', 'To ensure the Home dashboard\'s mood suggestions are gentle for low moods and the workout card\'s calorie estimate grows with body weight.'),
+    3: ('The workout card', "To ensure the Home dashboard workout card's calorie estimate grows with body weight."),
     4: ('PlanGenerator (workout part)', 'To ensure the weekly workout plan obeys the medical restriction rules for each health category.'),
     8: ('FoodParser, FoodDatabase and diet summary', 'To ensure typed meals are understood, searched and totalled correctly and that the daily verdict never praises a very low intake.'),
     9: ('Nutrition plan and calorie targets', 'To ensure calorie and macro targets are consistent, never fall below the safe floor, and that meal plans never contain the user\'s allergens.'),

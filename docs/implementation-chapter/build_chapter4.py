@@ -117,7 +117,7 @@ H3('4.1.1 Project Methodology (Step-by-Step Approach)')
 P('Implementation followed the pipeline below. Each stage states what was done, how and why.')
 
 body.append(para(run('Data Collection', b=True), keep=True, after=40))
-B('What: (1) the user\'s own health profile and daily logs (weight, food, workouts, mood) entered in the app; (2) a public health-survey dataset to learn a risk estimate; (3) food and exercise catalogues; (4) food photographs for an image classifier; (5) appointment, payment and plan records created by members and specialists.')
+B('What: (1) the user\'s own health profile and daily logs (weight, food, workouts) entered in the app; (2) a public health-survey dataset to learn a risk estimate; (3) food and exercise catalogues; (4) food photographs for an image classifier; (5) appointment, payment and plan records created by members and specialists.')
 B('How: CDC Diabetes Health Indicators (UCI dataset 891, BRFSS survey, 253,680 adults); food lists from the team\'s own lists, the Indian Nutrient Databank and USDA FoodData Central SR Legacy (97 curated foods plus 2,760 listed foods); 73 exercises curated with energy values from the 2024 Compendium of Physical Activities; Food-101 (subset) and two Kaggle Pakistani-dish datasets for photos. User data is stored in Firebase Realtime Database; catalogues in Cloud Firestore with a bundled JSON fallback.')
 B('Why: personalised plans need the user\'s own measurements; a risk estimate needs population data; calorie and energy figures must come from published sources, not guesses.')
 
@@ -150,7 +150,7 @@ CAP('Table 4.0 Implementation summary by module (merged numbering)')
 table(['Module', 'Where', 'How it is implemented', 'Main algorithm(s)'], [
     ['1 User Authentication & Onboarding', 'App', 'Firebase Authentication (email/password, Google). Three-step health profile form with field validation; password rules; login lock; per-user profile in Realtime Database.', 'Input validation rules; LoginGuard (5 failures, 15 minutes)'],
     ['2 AI Health Classification', 'App', 'HealthCalc for BMI/BMR; rule engine plus an on-device Logistic Regression read from health_classifier.json; result screen with risk factors.', 'Algorithms 1 and 2'],
-    ['3 Home Dashboard', 'App', 'HomeDashboard screen reading the plan, activity, food and notification services; mood selector; Quick Access; floating chat button; bottom navigation.', 'Time-of-day greeting rule; MET-based calorie estimate for the workout card'],
+    ['3 Home Dashboard', 'App', 'HomeDashboard screen reading the plan, activity, food and notification services; Quick Access; floating chat button; bottom navigation.', 'Time-of-day greeting rule; MET-based calorie estimate for the workout card'],
     ['4 Workout & Exercise', 'App', 'PlanGenerator with medical restriction rules and ExerciseSelector ranking over the 73-exercise library; AdaptiveCalorieOptimizer for the calorie target.', 'Algorithms 3, 4 and 6'],
     ['8 Smart Diet & Calorie Tracking', 'App', 'FoodParser and FoodDatabase search over 2,857 foods; daily summary; water tracker; experimental TFLite photo scan.', 'Algorithms 7 and 16'],
     ['9 Nutrition Plan', 'App', 'PlanGenerator nutrition part: calorie target, macros, allergen-safe meals by slot, foods to avoid, rotating tips.', 'Algorithms 1 and 5'],
@@ -472,7 +472,7 @@ UI = [
     ('Splash, Login and Sign-up', 'Animated logo; email and Google login; sign-up with live validation (Create account stays disabled until every field is valid and the terms are ticked); forgot password.', 'screens/auth'),
     ('Health profile (3 steps) and BMI result', 'Personal information, medical history and allergies, goals and activity; then BMI, BMR, calorie targets and recommended actions.', 'screens/health_profiling'),
     ('Health classification', 'Category, risk level, risk factors, statistical risk from the model with the survey average, and tips.', 'health_classification.dart'),
-    ('Home dashboard', 'Greeting, today\'s activity cards, today\'s workout, calories eaten, mood selector, Quick Access grid, notification bell, floating chat button, bottom navigation.', 'screens/dashboard'),
+    ('Home dashboard', 'Greeting, today\'s activity cards, today\'s workout, calories eaten, Quick Access grid, notification bell, floating chat button, bottom navigation.', 'screens/dashboard'),
     ('Workout plan and Exercise detail', 'Week selector, exercises with sets/reps, reasons for each pick, medical notes; technique steps and muscles.', 'screens/workout_and_exercise'),
     ('Nutrition plan and Calorie target', 'Calorie and macro targets, meals by slot with kcal, foods to avoid, rotating tips; adaptive calorie estimate and weight log.', 'screens/nutrition'),
     ('Diet tracker, Food text log, Daily summary', 'Calorie ring, meals with subtotals, search dropdown, water tracker, consumed/burned/net, 7-day chart, macro donut and verdict.', 'screens/diet'),

@@ -235,18 +235,6 @@ void main() {
           await t.pump();
           return check(x.contains("TODAY'S WORKOUT") && shown && tab() == 2, 'Card shown ${x.contains("TODAY'S WORKOUT")}; today is ${today == null ? 'a rest day' : '"${today.name}"'}, shown correctly $shown; tapping Open selected tab ${tab()}');
         });
-    atcWidget('ATC-M3-F05', req: 'M3-FR4', objective: 'The mood selector shows the chosen mood with a gentle suggestion, and tapping it again clears it', input: 'Tap "Sad", then tap "Sad" again',
-        expected: 'Label "Sad" and the suggestion appear; both disappear after the second tap', run: (t) async {
-          await openHome(t);
-          final prompt = find.text('How are you feeling today?').evaluate().length;
-          await t.tap(find.byIcon(Icons.sentiment_dissatisfied_rounded));
-          await t.pumpAndSettle();
-          final on = find.text('Sad').evaluate().length, hint = find.textContaining('Be kind to yourself').evaluate().length;
-          await t.tap(find.byIcon(Icons.sentiment_dissatisfied_rounded));
-          await t.pumpAndSettle();
-          final off = find.text('Sad').evaluate().length + find.textContaining('Be kind to yourself').evaluate().length;
-          return check(prompt == 1 && on == 1 && hint == 1 && off == 0, 'Prompt shown ${prompt == 1}; after the first tap label $on, suggestion $hint; after the second tap $off left');
-        });
     atcWidget('ATC-M3-F06', req: 'M3-FR5', objective: 'Quick Access lists the eight areas the report names', input: 'Open Home and read the Quick access grid',
         expected: 'Workout plan, Diet tracker, Posture check, Body transform, Leaderboard, Allergy scanner, AI chatbot, Find a specialist', run: (t) async {
           await openHome(t);

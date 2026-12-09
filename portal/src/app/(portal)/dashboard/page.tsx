@@ -150,7 +150,7 @@ export default function DashboardPage() {
       </Card>
 
       <p className="muted small">
-        <Badge>Not shown yet</Badge> Risk alerts, clients on track, posture flags and emotion adjustments need the AI engine&apos;s data, which is not connected to this portal yet.
+        <Badge>Not shown yet</Badge> Risk alerts, clients on track and posture flags need the AI engine&apos;s data, which is not connected to this portal yet.
       </p>
     </>
   );

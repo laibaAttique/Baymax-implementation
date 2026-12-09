@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../models/plan.dart';
 import '../../services/activity_service.dart';
 import '../../services/inbox_service.dart';
-import '../../services/mood_service.dart';
 import '../../services/user_settings_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/progress_service.dart';
@@ -36,7 +34,6 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   /// Today's completed workout (Module 3 FR-2): calories burned and active minutes come from what the user marked as done.
   ActivityEntry? _todayActivity;
-  Mood? _mood;
 
   @override
   void initState() {
@@ -80,25 +77,11 @@ class _HomeDashboardState extends State<HomeDashboard> {
     try {
       final key = FoodLogService.dateKey(DateTime.now());
       final entries = await ActivityService.instance.range(key, key);
-      final mood = await MoodService.instance.forDate(DateTime.now());
       if (mounted) {
-        setState(() {
-          _todayActivity = entries[key];
-          _mood = mood;
-        });
+        setState(() => _todayActivity = entries[key]);
       }
     } catch (_) {
       // Offline or signed out: the cards show zero.
-    }
-  }
-
-  Future<void> _pickMood(Mood m) async {
-    final next = _mood == m ? null : m;
-    setState(() => _mood = next);
-    try {
-      await MoodService.instance.set(DateTime.now(), next);
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save your mood. Check your connection.')));
     }
   }
 
@@ -317,69 +300,6 @@ class _HomeDashboardState extends State<HomeDashboard> {
     );
   }
 
-  Widget _moodCard() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
-      child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              const Expanded(child: Text('How are you feeling today?', style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.textPrimary, fontSize: 14.5))),
-              if (_mood != null) Text(_mood!.label, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.primary, fontSize: 13)),
-            ]),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final m in Mood.values)
-                  Semantics(
-                    button: true,
-                    selected: _mood == m,
-                    label: m.label,
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        _pickMood(m);
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOutCubic,
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          gradient: _mood == m ? AppTheme.buttonGradient : null,
-                          color: _mood == m ? null : AppTheme.background,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: _mood == m ? Colors.transparent : Colors.white, width: 1.2),
-                          boxShadow: _mood == m ? AppTheme.glowShadow(blur: 14, opacity: 0.36, offset: const Offset(0, 5)) : const [],
-                        ),
-                        child: Icon(m.icon, size: 27, color: _mood == m ? Colors.white : AppTheme.textSecondary),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: _mood == null
-                  ? const SizedBox(width: double.infinity)
-                  : Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(_mood!.suggestion, style: const TextStyle(fontSize: 13, height: 1.45, color: AppTheme.textPrimary, fontWeight: FontWeight.w500)),
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _push(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   @override
@@ -489,7 +409,6 @@ class _HomeDashboardState extends State<HomeDashboard> {
                 ),
                 Reveal(index: 2, child: _workoutCard(plan, profile?.weightKg ?? 70)),
                 if (_progress != null) Reveal(index: 3, child: _progressCard(_progress!)),
-                Reveal(index: 4, child: _moodCard()),
 
                 const SectionHeader('Quick access'),
                 Reveal(

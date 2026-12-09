@@ -222,20 +222,6 @@
             }
           }
         },
-        "moods": {
-          "$date": {
-            ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['mood'])",
-            "mood": {
-              ".validate": "newData.val() === 'happy' || newData.val() === 'neutral' || newData.val() === 'sad' || newData.val() === 'angry' || newData.val() === 'stressed'"
-            },
-            "at": {
-              ".validate": "newData.isNumber()"
-            },
-            "$other": {
-              ".validate": false
-            }
-          }
-        },
         "foodDays": {
           "$date": {
             ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.val() === true"

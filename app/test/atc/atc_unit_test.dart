@@ -17,7 +17,6 @@ import 'package:app/services/food_parser.dart';
 import 'package:app/services/gamification.dart';
 import 'package:app/services/health_classifier.dart';
 import 'package:app/services/login_guard.dart';
-import 'package:app/services/mood_service.dart';
 import 'package:app/services/ml/health_risk_model.dart';
 import 'package:app/services/payment_gateway.dart';
 import 'package:app/services/payment_rules.dart';
@@ -193,15 +192,7 @@ void main() {
 
 
   // ---------------------------------------------------------------- Module 3: Home Dashboard
-  group('Module 3 mood and workout card', () {
-    atc('ATC-M3-U01', req: 'M3-FR4', objective: 'The five moods have the report\'s labels in order', input: 'Mood.values', expected: 'Happy, Neutral, Sad, Angry, Stressed',
-        run: () { final l = Mood.values.map((m) => m.label).join(', '); return same(l, 'Happy, Neutral, Sad, Angry, Stressed', say: 'Labels: $l'); });
-    atc('ATC-M3-U02', req: 'M3-FR4', objective: 'Every mood has a suggestion and low moods are never pushed to train hard', input: 'The suggestion for each mood',
-        expected: 'All non-empty; Sad is gentle, Stressed is low intensity, Angry is not maximal', run: () {
-          final s = {for (final m in Mood.values) m: m.suggestion};
-          final ok = s.values.every((v) => v.isNotEmpty) && s[Mood.sad]!.contains('gentle') && s[Mood.stressed]!.contains('low-intensity') && s[Mood.angry]!.contains('rather than anything maximal');
-          return check(ok, 'Sad: "${s[Mood.sad]}" | Stressed: "${s[Mood.stressed]}" | Angry: "${s[Mood.angry]}"');
-        });
+  group('Module 3 workout card', () {
     atc('ATC-M3-U03', req: 'M3-FR3', objective: 'The calorie estimate on the workout card grows with body weight', input: 'The first workout day of a plan at 50 kg and at 100 kg',
         expected: 'Positive, and higher at 100 kg than at 50 kg', run: () {
           final p = profile(goal: 'Lose Weight');
